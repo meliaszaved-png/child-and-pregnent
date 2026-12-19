@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>রেজিস্টার অ্যাপ – ইব্রাহিমপুর, ওয়ার্ড ০১</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f7a56">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f7f4;--fg:#1d2a24;--mut:#66726b;--card:#fff;--bd:#dde3dc;--acc:#0f7a56;--accfg:#fff;--rbg:#ffc7ce;--rfg:#9c0006;--gbg:#c6efce;--gfg:#006100;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--fg:#e7eee9;--mut:#9aa8a0;--card:#1b2420;--bd:#2c3a33;--acc:#3ec595;--accfg:#06241a;--rbg:#5b1a22;--rfg:#ffb3bb;--gbg:#17482b;--gfg:#9ff0b6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--fg:#e7eee9;--mut:#9aa8a0;--card:#1b2420;--bd:#2c3a33;--acc:#3ec595;--accfg:#06241a;--rbg:#5b1a22;--rfg:#ffb3bb;--gbg:#17482b;--gfg:#9ff0b6;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 "Noto Sans Bengali","Kalpurush","Siyam Rupali",system-ui,sans-serif;padding-bottom:72px}
+header{padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}h1{font-size:18px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.bar{display:flex;gap:8px;padding:8px 16px;align-items:center;flex-wrap:wrap}
+select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-width:0}
+main{padding:0 16px 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:16px}.card .n{color:var(--mut);font-weight:400;margin-right:6px}
+.row{font-size:14px;color:var(--mut)}.row b{color:var(--fg);font-weight:600}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-top:6px}
+.red{background:var(--rbg);color:var(--rfg)}.grn{background:var(--gbg);color:var(--gfg)}
+.acts{display:flex;gap:8px;margin-top:8px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:6px 12px}
+button.p{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+button.d{color:var(--rfg)}
+.note{font-size:13px;color:var(--mut);margin:8px 0}.empty{text-align:center;color:var(--mut);padding:36px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font-size:14px;color:var(--mut)}
+nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px var(--acc)}
+.fab{position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom,0px));border-radius:999px;padding:12px 20px;box-shadow:0 3px 10px #0004}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.sheet label{display:block;font-size:13px;color:var(--mut);margin-top:10px}.sheet input,.sheet select{width:100%}
+.tw{overflow-x:auto}table{border-collapse:collapse;min-width:760px;width:100%;font-size:13px}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;white-space:nowrap}th{background:var(--card)}
+td.red{background:var(--rbg);color:var(--rfg);font-weight:700}td.grn{background:var(--gbg);color:var(--gfg)}
+</style>
+</head>
+<body>
+<header><div><h1>স্বাস্থ্য রেজিস্টার</h1><p>নবীনগর · ইব্রাহিমপুর ইউনিয়ন · ওয়ার্ড নং ০১</p></div><button id="dm">☰ ডেটা</button></header>
+<div class="bar" id="bar"></div>
+<main id="main"></main>
+<button class="p fab" id="fab">+ নতুন</button>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<script>
+const BN="০১২৩৪৫৬৭৮৯",bn=x=>String(x).replace(/\d/g,d=>BN[d]),p2=n=>String(n).padStart(2,"0");
+const MON=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const F={
+child:[["reg","নিবন্ধনের তারিখ","date"],["blk","সাব ব্লক"],["name","শিশুর নাম"],["sex","লিঙ্গ","sel",["ছেলে","মেয়ে"]],["dob","জন্ম তারিখ","date"],["fa","পিতার নাম"],["mo","মাতার নাম"],["vil","গ্রাম"],["tel","মোবাইল নাম্বার","tel"]],
+preg:[["name","গর্ভবতী মহিলার নাম"],["age","বয়স","number"],["hus","স্বামীর নাম"],["blk","সাব ব্লক"],["lmp","LMP","date"],["tel","মোবাইল নং","tel"],["vil","গ্রাম"]],
+death:[["reg","নিবন্ধনের তারিখ","date"],["name","মৃত ব্যক্তির নাম"],["fa","পিতা/স্বামীর নাম"],["sex","লিঙ্গ","sel",["পুরুষ","মহিলা"]],["age","বয়স"],["dod","মৃত্যুর তারিখ","date"],["cause","মৃত্যুর কারণ"],["vil","গ্রাম"]]};
+const TABS=[["child","শিশু"],["preg","গর্ভবতী"],["death","মৃত্যু"],["rep","রিপোর্ট"]];
+const now=new Date(),S={tab:"child",y:now.getFullYear(),m:now.getMonth()+1,d:{child:[],preg:[],death:[]},del:null};
+try{const r=localStorage.getItem("reg1");if(r)S.d=Object.assign(S.d,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("reg1",JSON.stringify(S.d))}catch(e){}};
+const $=id=>document.getElementById(id),key=()=>S.y+"-"+p2(S.m);
+const fd=v=>v?bn(v.split("-").reverse().join("/")):"";
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+function edd(iso){if(!iso)return null;const[y,m,d]=iso.split("-").map(Number);if(!y)return null;
+ const t=new Date(y,m-1+9,1),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+ t.setDate(Math.min(d,dim)+7);return t}
+const eddHtml=iso=>{const e=edd(iso);if(!e)return"";const c=e<today()?"red":"grn";
+ return{c,t:bn(p2(e.getDate())+"/"+p2(e.getMonth()+1)+"/"+e.getFullYear())}};
+function band(r){if(!r.dob)return"";const a=new Date(r.dob),b=r.reg?new Date(r.reg):new Date(),n=Math.round((b-a)/864e5);
+ return n<0?"":n<=28?"০–২৮ দিন":n<=365?"২৯ দিন–১ বছর":"১ বছরের বেশি"}
+function bar(){const b=$("bar");if(S.tab==="rep"){b.innerHTML='<select id="yy"></select>'}
+ else b.innerHTML='<select id="mm"></select><select id="yy"></select>';
+ const yy=$("yy");for(let y=now.getFullYear()-2;y<=now.getFullYear()+1;y++)yy.add(new Option(bn(y),y,0,y===S.y));
+ yy.onchange=()=>{S.y=+yy.value;draw()};
+ if(S.tab!=="rep"){const mm=$("mm");MON.forEach((n,i)=>mm.add(new Option(n,i+1,0,i+1===S.m)));mm.onchange=()=>{S.m=+mm.value;draw()}}}
+function card(t,r,i){const f=F[t];let h='<div class="card"><h3><span class="n">'+bn(p2(i+1))+'</span>'+esc(r.name)+'</h3>';
+ f.forEach(([k,l,ty])=>{if(k==="name"||!r[k])return;h+='<div class="row">'+l+': <b>'+esc(ty==="date"?fd(r[k]):r[k])+'</b></div>'});
+ if(t==="child"&&band(r))h+='<span class="chip grn">'+band(r)+'</span>';
+ if(t==="preg"){const e=eddHtml(r.lmp);if(e)h+='<span class="chip '+e.c+'">EDD: '+e.t+'</span>'}
+ return h+'<div class="acts"><button onclick="form(\''+t+'\','+r.id+')">সম্পাদনা</button><button class="d" onclick="rm(\''+t+'\','+r.id+',this)">মুছুন</button></div></div>'}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function draw(){bar();$("nav").innerHTML=TABS.map(([k,l])=>'<button class="'+(k===S.tab?"on":"")+'" onclick="S.tab=\''+k+'\';draw()">'+l+'</button>').join("");
+ $("fab").style.display=S.tab==="rep"?"none":"";const m=$("main");
+ if(S.tab==="rep")return m.innerHTML=report();
+ const L=S.d[S.tab].filter(r=>r.m===key());
+ m.innerHTML='<p class="row">'+MON[S.m-1]+' '+bn(S.y)+' · মোট: <b>'+bn(L.length)+'</b> জন</p>'+(L.length?L.map((r,i)=>card(S.tab,r,i)).join(""):'<div class="empty">এই মাসে কোনো তথ্য নেই।<br>নিচের “+ নতুন” চাপুন।</div>')}
+function report(){const L=S.d.preg.filter(r=>r.m.startsWith(S.y+"-")).sort((a,b)=>a.m.localeCompare(b.m)||a.id-b.id);
+ let h='<p class="row"><b>গর্ভবতী মহিলার বাৎসরিক রিপোর্ট – '+bn(S.y)+'</b><br>মোট গর্ভবতী: <b>'+bn(L.length)+'</b> জন</p>';
+ if(!L.length)return h+'<div class="empty">এই বছরে কোনো গর্ভবতীর তথ্য নেই।</div>';
+ h+='<div class="tw"><table><tr><th>নং</th><th>মাস</th><th>নাম</th><th>বয়স</th><th>স্বামী</th><th>সাব ব্লক</th><th>LMP</th><th>EDD</th><th>মোবাইল</th><th>গ্রাম</th></tr>';
+ L.forEach((r,i)=>{const e=eddHtml(r.lmp);h+='<tr><td>'+bn(p2(i+1))+'</td><td>'+MON[+r.m.slice(5)-1]+'</td><td>'+esc(r.name)+'</td><td>'+esc(bn(r.age||""))+'</td><td>'+esc(r.hus)+'</td><td>'+esc(r.blk)+'</td><td>'+fd(r.lmp)+'</td><td class="'+(e?e.c:"")+'">'+(e?e.t:"")+'</td><td>'+esc(r.tel)+'</td><td>'+esc(r.vil)+'</td></tr>'});
+ return h+'</table></div>'}
+function form(t,id){const r=id?S.d[t].find(x=>x.id===id):{};let h='<div class="modal"><div class="sheet"><h3>'+(id?"সম্পাদনা":"নতুন তথ্য")+' – '+TABS.find(x=>x[0]===t)[1]+'</h3>';
+ F[t].forEach(([k,l,ty,o])=>{h+='<label>'+l+'</label>'+(ty==="sel"?'<select data-k="'+k+'"><option value="">—</option>'+o.map(v=>'<option'+(r[k]===v?" selected":"")+'>'+v+'</option>').join("")+'</select>':'<input data-k="'+k+'" type="'+(ty||"text")+'" inputmode="'+(ty==="tel"||ty==="number"?"numeric":"text")+'" value="'+esc(r[k]||"")+'">')});
+ h+='<div class="acts"><button class="p" id="sv">সংরক্ষণ</button><button id="cx">বাতিল</button></div><p class="row" id="er" style="color:var(--rfg)"></p></div></div>';
+ $("modal").innerHTML=h;$("cx").onclick=()=>$("modal").innerHTML="";
+ $("sv").onclick=()=>{const o={};document.querySelectorAll("#modal [data-k]").forEach(e=>o[e.dataset.k]=e.value.trim());
+  if(!o.name)return $("er").textContent="নাম লিখুন।";
+  let rec=r;if(id)Object.assign(r,o);else{rec=Object.assign(o,{id:Date.now(),m:key()});S.d[t].push(rec)}
+  save();cput(t,rec);$("modal").innerHTML="";draw()}}
+function rm(t,id,b){if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="নিশ্চিত? আবার চাপুন";setTimeout(()=>{b.dataset.s="";b.textContent="মুছুন"},3000);return}
+ const o=S.d[t].find(x=>x.id===id);S.d[t]=S.d[t].filter(x=>x.id!==id);save();if(o)cdel(o);draw()}
+const cput=()=>{},cdel=()=>{};
+const cs=()=>{const e=$("cst");if(e)e.textContent="তথ্য শুধু এই ফোনে জমা থাকে। নিয়মিত “Excel-এ সংরক্ষণ” দিয়ে ব্যাকআপ রাখুন।"};
+const un=s=>String(s??"").replace(/[০-৯]/g,d=>BN.indexOf(d));
+function pd(v){if(v instanceof Date){v=new Date(v.getTime()+432e5);return v.getFullYear()+"-"+p2(v.getMonth()+1)+"-"+p2(v.getDate())}
+ const m=un(v).trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);return m?m[3]+"-"+p2(m[2])+"-"+p2(m[1]):""}
+function smonth(ws){const a=XLSX.utils.sheet_to_json(ws,{header:1,range:"A1:P3",raw:false,defval:""});
+ for(const row of a)for(const c of row){const m=un(c).match(/([^\s\/\-]+)\/(\d{4})/);if(m){const i=MON.indexOf(m[1]);if(i>=0)return m[2]+"-"+p2(i+1)}}return key()}
+async function imp(file){
+ const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true}),c={child:0,preg:0,death:0};let n=Date.now();
+ wb.SheetNames.forEach(nm=>{const nn=nm.trim(),t=nn==="শিশু"?"child":nn==="মৃত্যু"?"death":(nn==="গর্ভবতী"||nn.startsWith("গর্ভ-"))?"preg":null;if(!t)return;
+  const ws=wb.Sheets[nm],m=smonth(ws);
+  XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""}).slice(4).forEach(row=>{
+   const r={};F[t].forEach(([k,,ty],i)=>{const v=row[i+1];r[k]=ty==="date"?pd(v):String(v??"").trim()});
+   if(!r.name)return;const sig=JSON.stringify([m,r]);
+   if(S.d[t].some(x=>JSON.stringify([x.m,Object.fromEntries(F[t].map(([k])=>[k,x[k]||""]))])===sig))return;
+   const rec=Object.assign(r,{id:++n,m});S.d[t].push(rec);cput(t,rec);c[t]++})});
+ save();draw();return c}
+async function exp(){const m=$("em");
+ try{
+  const wb=XLSX.utils.book_new(),ml=r=>MON[+r.m.slice(5)-1]+"/"+bn(r.m.slice(0,4)),L=t=>S.d[t].slice().sort((a,b)=>a.m.localeCompare(b.m)||a.id-b.id);
+  [["child","শিশু"],["preg","গর্ভবতী"],["death","মৃত্যু"]].forEach(([t,nm])=>{
+   const h=["মাস",...F[t].map(f=>f[1])].concat(t==="preg"?["EDD"]:[]);
+   const rows=L(t).map(r=>[ml(r),...F[t].map(([k,,ty])=>ty==="date"?fd(r[k]):r[k]||"")].concat(t==="preg"?[(eddHtml(r.lmp)||{}).t||""]:[]));
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([h,...rows]),nm)});
+  const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/octet-stream"}));a.download="registers-"+now.toISOString().slice(0,10)+".xlsx";document.body.appendChild(a);a.click();a.remove();m.textContent="ফাইল ডাউনলোড হচ্ছে — ডাউনলোড ফোল্ডার দেখুন।"}
+ catch(e){m.textContent="ফাইল সংরক্ষণ করা যায়নি।"}}
+function dm(){$("modal").innerHTML='<div class="modal"><div class="sheet"><h3>ডেটা</h3><p class="note" id="cst"></p><label>আগের Excel ফাইল (.xlsx) থেকে তথ্য আনুন</label><input type="file" id="fi" accept=".xlsx"><p class="note" id="im"></p><div class="acts"><button class="p" id="ex">Excel-এ সংরক্ষণ</button><button id="cl">বন্ধ</button></div><p class="note" id="em"></p></div></div>';
+ cs();$("cl").onclick=()=>$("modal").innerHTML="";
+ $("fi").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("im").textContent="পড়া হচ্ছে…";
+  try{const c=await imp(f);$("im").textContent="আনা হয়েছে — শিশু "+bn(c.child)+", গর্ভবতী "+bn(c.preg)+", মৃত্যু "+bn(c.death)+"। আগে থেকে থাকা এন্ট্রি বাদ গেছে।"}catch(x){$("im").textContent="ফাইলটি পড়া যায়নি।"}};
+ $("ex").onclick=exp}
+$("fab").onclick=()=>form(S.tab);$("dm").onclick=dm;draw();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>
